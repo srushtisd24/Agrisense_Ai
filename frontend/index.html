@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense AI — Plant Disease Intelligence</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-canvas">
+    <div class="leaf leaf-1">🌿</div>
+    <div class="leaf leaf-2">🍃</div>
+    <div class="leaf leaf-3">🌱</div>
+    <div class="leaf leaf-4">🌿</div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">AgriSense <em>AI</em></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#detect" class="nav-link active">Detect</a></li>
+      <li><a href="#forecast" class="nav-link">Forecast</a></li>
+      <li><a href="#recommend" class="nav-link">Recommend</a></li>
+      <li><a href="#about" class="nav-link">About</a></li>
+    </ul>
+        <div class="nav-status">
+      <span class="status-dot"></span>
+      <span class="status-text">Models Online</span>
+    </div>
+    <!-- Auth controls injected by JS -->
+    <div id="nav-auth"></div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Powered by CNN · LSTM · RAG</div>
+      <h1 class="hero-title">
+        Know Your Plant's<br />
+        <span class="title-accent">Health Instantly</span>
+      </h1>
+      <p class="hero-sub">Upload a leaf image. Get disease diagnosis, crop forecasts, and AI-powered treatment recommendations — all in one platform.</p>
+      <div class="hero-actions">
+        <a href="#detect" class="btn btn-primary">Scan a Leaf</a>
+        <a href="#forecast" class="btn btn-ghost">View Forecast</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="scan-ring"></div>
+      <div class="scan-ring ring-2"></div>
+      <div class="scan-icon">🌿</div>
+    </div>
+  </header>
+
+  <!-- STATS BAR -->
+  <section class="stats-bar">
+    <div class="stat-item"><span class="stat-num">38+</span><span class="stat-label">Diseases Detected</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><span class="stat-num">14</span><span class="stat-label">Crop Types</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><span class="stat-num">96.4%</span><span class="stat-label">CNN Accuracy</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><span class="stat-num">Real-time</span><span class="stat-label">RAG Recommendations</span></div>
+  </section>
+
+  <!-- DETECT SECTION -->
+  <section class="section" id="detect">
+    <div class="section-header">
+      <div class="section-tag">01 — Disease Detection</div>
+      <h2 class="section-title">Upload a Leaf Image</h2>
+      <p class="section-desc">Our CNN model analyzes visual patterns to identify plant diseases with high precision.</p>
+    </div>
+
+    <div class="detect-grid">
+      <!-- Upload Card -->
+      <div class="card upload-card" id="uploadCard">
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon-wrap">
+            <div class="upload-circle"></div>
+            <span class="upload-emoji">📷</span>
+          </div>
+          <p class="upload-text">Drop leaf image here</p>
+          <p class="upload-sub">or click to browse · JPG, PNG, WEBP</p>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
+        <div class="upload-preview hidden" id="previewWrap">
+          <img id="previewImg" src="" alt="Leaf preview" />
+          <button class="btn-clear" id="clearBtn">✕ Clear</button>
+        </div>
+        <button class="btn btn-primary btn-full" id="detectBtn" disabled>Analyze Disease</button>
+      </div>
+
+      <!-- Results Card -->
+      <div class="card result-card" id="resultCard">
+        <div class="result-empty" id="resultEmpty">
+          <span class="result-empty-icon">🔬</span>
+          <p>Upload a leaf image to see diagnosis</p>
+        </div>
+        <div class="result-content hidden" id="resultContent">
+          <div class="result-header">
+            <div class="result-badge" id="resultSeverity">Mild</div>
+            <span class="result-conf" id="resultConf">—</span>
+          </div>
+          <h3 class="result-disease" id="resultDisease">—</h3>
+          <p class="result-crop-label">Detected Crop</p>
+          <p class="result-crop" id="resultCrop">—</p>
+
+          <div class="result-bars">
+            <p class="bars-title">Top Predictions</p>
+            <div id="predBars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORECAST SECTION -->
+  <section class="section section-alt" id="forecast">
+    <div class="section-header">
+      <div class="section-tag">02 — Crop Forecasting</div>
+      <h2 class="section-title">Yield & Disease Forecast</h2>
+      <p class="section-desc">LSTM time-series model predicts future disease risk and crop yield based on historical patterns.</p>
+    </div>
+
+    <div class="forecast-grid">
+      <div class="card forecast-form-card">
+        <div class="form-group">
+          <label class="form-label">Crop Type</label>
+          <select class="form-select" id="cropSelect">
+              <option value="">Select crop…</option>
+              <option value="Cotton">Cotton</option>
+              <option value="Maize">Maize</option>
+              <option value="Rice">Rice</option>
+              <option value="Sugarcane">Sugarcane</option>
+              <option value="Tomato">Tomato</option>
+            </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Region / Location</label>
+          <input type="text" class="form-input" id="regionInput" placeholder="e.g. Karnataka, India" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Season</label>
+            <select class="form-select" id="seasonSelect">
+              <option value="kharif">Kharif (Jun–Nov)</option>
+              <option value="rabi">Rabi (Nov–Apr)</option>
+              <option value="zaid">Zaid (Mar–Jun)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Forecast Window</label>
+            <select class="form-select" id="windowSelect">
+              <option value="7">7 Days</option>
+              <option value="14">14 Days</option>
+              <option value="30">30 Days</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" id="forecastBtn">Run Forecast</button>
+      </div>
+
+      <div class="card forecast-result-card" id="forecastResultCard">
+        <div class="result-empty" id="forecastEmpty">
+          <span class="result-empty-icon">📈</span>
+          <p>Fill in details and run forecast</p>
+        </div>
+        <div class="forecast-data hidden" id="forecastData">
+          <div class="forecast-kpis" id="forecastKPIs"></div>
+          <div class="forecast-chart-wrap">
+            <canvas id="forecastChart" height="180"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOMMEND SECTION -->
+  <section class="section" id="recommend">
+    <div class="section-header">
+      <div class="section-tag">03 — AI Recommendations</div>
+      <h2 class="section-title">Treatment & Care Advice</h2>
+      <p class="section-desc">RAG-powered recommendations pull from agronomic knowledge bases to give precise, contextual treatment plans.</p>
+    </div>
+
+    <div class="recommend-grid">
+      <div class="card recommend-form-card">
+        <div class="form-group">
+          <label class="form-label">Disease / Condition</label>
+          <input type="text" class="form-input" id="diseaseInput" placeholder="e.g. Tomato Late Blight" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Crop</label>
+          <input type="text" class="form-input" id="recCropInput" placeholder="e.g. Tomato" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ask a question (optional)</label>
+          <textarea class="form-textarea" id="queryInput" rows="3" placeholder="e.g. What organic treatments are available?"></textarea>
+        </div>
+        <button class="btn btn-primary btn-full" id="recommendBtn">Get Recommendations</button>
+      </div>
+
+      <div class="card recommend-result-card" id="recommendResultCard">
+        <div class="result-empty" id="recommendEmpty">
+          <span class="result-empty-icon">💡</span>
+          <p>Enter disease details for personalized advice</p>
+        </div>
+        <div class="recommend-content hidden" id="recommendContent">
+          <div class="rag-section hidden" style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:600;color:#7a9970;margin-bottom:6px;">📖 RAG MODEL ANSWER</div>
+            <div id="ragAnswerBlock" style="background:rgba(255,255,255,0.04);border:1px solid #1f2d1a;border-radius:8px;padding:12px 14px;font-size:13px;color:#a8c89a;line-height:1.6;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <div class="rec-tabs" style="margin-bottom:0;">
+              <button class="rec-tab active" data-tab="treatment">Treatment</button>
+              <button class="rec-tab" data-tab="prevention">Prevention</button>
+              <button class="rec-tab" data-tab="organic">Organic</button>
+            </div>
+            <span id="ragModelVersion" style="font-size:10px;color:#4a6040;font-family:'DM Mono',monospace;background:rgba(255,255,255,0.04);padding:3px 8px;border-radius:20px;border:1px solid #1f2d1a;"></span>
+          </div>
+          <div class="rec-panels">
+            <div class="rec-panel active" id="panel-treatment"></div>
+            <div class="rec-panel" id="panel-prevention"></div>
+            <div class="rec-panel" id="panel-organic"></div>
+          </div>
+          <div class="rec-sources">
+            <p class="sources-title">📚 Knowledge Sources</p>
+            <div id="recSources"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section class="section section-alt" id="about">
+    <div class="section-header">
+      <div class="section-tag">04 — About</div>
+      <h2 class="section-title">The Technology Stack</h2>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-icon">🧠</div>
+        <h3>CNN Model</h3>
+        <p>Convolutional Neural Network trained on PlantVillage dataset. Detects 38+ diseases across 14 crop species with ~96% accuracy.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📊</div>
+        <h3>LSTM Forecaster</h3>
+        <p>Long Short-Term Memory networks for time-series forecasting. Predicts disease risk and yield trends using weather + historical data.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📖</div>
+        <h3>RAG Engine</h3>
+        <p>Retrieval-Augmented Generation system drawing from agronomic databases to deliver context-aware treatment recommendations.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">⚡</div>
+        <h3>FastAPI Backend</h3>
+        <p>High-performance async API built with FastAPI. Handles image preprocessing, model inference, and real-time data streaming.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">AgriSense <em>AI</em></span>
+    </div>
+    <p class="footer-text">Empowering farmers with intelligent crop health insights.</p>
+    <p class="footer-copy">© 2024 AgriSense AI · Built with FastAPI + CNN + LSTM + RAG</p>
+  </footer>
+
+  <!-- Download Report floating button -->
+  <div style="position:fixed;bottom:28px;right:28px;z-index:999;">
+    <button id="downloadReportBtn" disabled
+      style="background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:50px;padding:14px 24px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(22,163,74,0.4);display:flex;align-items:center;gap:8px;transition:all 0.2s;opacity:0.5;"
+      onmouseover="if(!this.disabled){this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 28px rgba(22,163,74,0.5)';}"
+      onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(22,163,74,0.4)';"
+      title="Run at least one analysis first">
+📄 Download Report
+    </button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+
+  
+
+  <script>
+  // ── Auth guard: redirect to login if not authenticated ────────────
+  (function(){
+    if(localStorage.getItem('agrisense_logged_in') !== '1') {
+      window.location.replace('/login');
+    }
+  })();
+
+  // ── Render user in navbar ─────────────────────────────────────────
+  (function(){
+    const user = JSON.parse(localStorage.getItem('agrisense_user') || 'null');
+    const navAuth = document.getElementById('nav-auth');
+    if(!navAuth) return;
+
+    if(user && user.fname) {
+      navAuth.innerHTML = `
+        <div style="display:flex;align-items:center;gap:.75rem;margin-left:1.5rem">
+          <div style="
+            width:32px;height:32px;
+            background:linear-gradient(135deg,#16a34a,#4ade80);
+            border-radius:50%;
+            display:flex;align-items:center;justify-content:center;
+            font-weight:800;font-size:.85rem;color:#fff;
+            flex-shrink:0">
+            ${user.fname[0].toUpperCase()}
+          </div>
+          <span style="font-size:.82rem;color:var(--green);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            ${user.fname} ${user.lname||''}
+          </span>
+          <button onclick="handleLogout()" style="
+            padding:.35rem .9rem;
+            background:rgba(248,113,113,.1);
+            border:1px solid rgba(248,113,113,.25);
+            border-radius:8px;color:#f87171;
+            font-size:.75rem;font-weight:600;cursor:pointer;
+            font-family:var(--font-body);transition:all .2s;
+            white-space:nowrap"
+            onmouseover="this.style.background='rgba(248,113,113,.22)'"
+            onmouseout="this.style.background='rgba(248,113,113,.1)'">
+            Sign Out
+          </button>
+        </div>`;
+    } else {
+      navAuth.innerHTML = `
+        <a href="/login" style="
+          display:inline-block;
+          padding:.4rem 1.1rem;
+          background:var(--green-dark);
+          border-radius:8px;color:#fff;
+          font-size:.8rem;font-weight:700;
+          margin-left:1.5rem;transition:all .2s;
+          text-decoration:none"
+          onmouseover="this.style.background='#15803d'"
+          onmouseout="this.style.background='var(--green-dark)'">
+          Sign In
+        </a>`;
+    }
+  })();
+
+  function handleLogout() {
+    localStorage.removeItem('agrisense_user');
+    localStorage.removeItem('agrisense_logged_in');
+    window.location.replace('/login');
+  }
+  </script>
+</body>
+</html>

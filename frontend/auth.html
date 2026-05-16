@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriSense AI — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      min-height: 100vh;
+      background: #080c07;
+      color: #e8f5e1;
+      font-family: 'Syne', sans-serif;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* ── CSS Variables ── */
+    :root {
+      --green:       #4ade80;
+      --green-dim:   #22c55e;
+      --green-dark:  #16a34a;
+      --green-glow:  rgba(74, 222, 128, 0.18);
+      --bg:          #080c07;
+      --bg-card:     #0d1209;
+      --border:      rgba(74, 222, 128, 0.14);
+      --border-focus:rgba(74, 222, 128, 0.55);
+      --text:        #e8f5e1;
+      --muted:       #7a9970;
+      --error:       #f87171;
+      --amber:       #fbbf24;
+    }
+
+    /* ── Left panel — decorative ── */
+    .panel-left {
+      width: 48%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem;
+      background: linear-gradient(145deg, #060a05 0%, #0f1c0b 50%, #071208 100%);
+    }
+
+    /* Animated mesh background */
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 30%, rgba(22,163,74,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 80% 70%, rgba(74,222,128,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 90%, rgba(16,91,41,0.20) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Grid lines */
+    .panel-left::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(74,222,128,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74,222,128,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .left-content { position: relative; z-index: 2; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 4rem;
+    }
+    .brand-hex {
+      width: 44px; height: 44px;
+      background: var(--green-glow);
+      border: 1.5px solid var(--border-focus);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      animation: hexPulse 3s ease-in-out infinite;
+    }
+    @keyframes hexPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.3); }
+      50%      { box-shadow: 0 0 0 12px rgba(74,222,128,0); }
+    }
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-name em { color: var(--green); font-style: italic; }
+
+    .left-tagline {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+    .left-tagline .accent { color: var(--green); display: block; font-style: italic; }
+
+    .left-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 360px;
+      margin-bottom: 3rem;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1.1rem;
+      background: rgba(74,222,128,0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.875rem;
+      color: #a8c89a;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .feature-item:hover {
+      background: rgba(74,222,128,0.09);
+      border-color: rgba(74,222,128,0.28);
+      color: var(--text);
+      transform: translateX(4px);
+    }
+    .fi-icon {
+      width: 32px; height: 32px;
+      background: rgba(74,222,128,0.12);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    /* Floating leaf particles */
+    .particle {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: particleDrift var(--dur) linear infinite;
+      animation-delay: var(--delay);
+      pointer-events: none;
+    }
+    @keyframes particleDrift {
+      0%   { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+      10%  { opacity: 0.06; }
+      90%  { opacity: 0.06; }
+      100% { opacity: 0; transform: translateY(-20vh) rotate(720deg); }
+    }
+
+    /* ── Right panel — auth form ── */
+    .panel-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: var(--bg);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .panel-right::before {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 1px;
+      background: linear-gradient(to bottom,
+        transparent 0%, rgba(74,222,128,0.25) 30%,
+        rgba(74,222,128,0.25) 70%, transparent 100%);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* ── Tab switcher ── */
+    .auth-tabs {
+      display: flex;
+      background: rgba(74,222,128,0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 2.5rem;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 0.6rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.25s;
+      letter-spacing: 0.03em;
+    }
+    .tab-btn.active {
+      background: var(--green-dark);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(22,163,74,0.4);
+    }
+    .tab-btn:not(.active):hover { color: var(--green); }
+
+    /* ── Form panels ── */
+    .form-panel { display: none; }
+    .form-panel.active {
+      display: block;
+      animation: fadeSlideIn 0.35s ease;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-header { margin-bottom: 2rem; }
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+    .form-title em { color: var(--green); font-style: italic; }
+    .form-subtitle { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── Input groups ── */
+    .input-group {
+      margin-bottom: 1.25rem;
+      position: relative;
+    }
+    .input-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+    .input-field {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.6rem;
+      background: rgba(74,222,128,0.04);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      transition: all 0.25s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .input-field::placeholder { color: var(--muted); opacity: 0.6; }
+    .input-field:focus {
+      border-color: var(--border-focus);
+      background: rgba(74,222,128,0.07);
+      box-shadow: 0 0 0 3px rgba(74,222,128,0.08);
+    }
+    .input-field:focus + .input-icon,
+    .input-wrap:focus-within .input-icon { color: var(--green); }
+
+    /* Eye toggle for password */
+    .eye-toggle {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+    .eye-toggle:hover { color: var(--green); }
+
+    /* Password strength */
+    .pwd-strength {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+      height: 3px;
+    }
+    .pwd-strength-bar {
+      flex: 1;
+      border-radius: 2px;
+      background: rgba(74,222,128,0.08);
+      transition: background 0.3s;
+    }
+    .pwd-strength-bar.filled-weak     { background: #f87171; }
+    .pwd-strength-bar.filled-fair     { background: var(--amber); }
+    .pwd-strength-bar.filled-strong   { background: var(--green); }
+    .pwd-strength-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Error message */
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--error);
+      margin-top: 5px;
+      display: none;
+    }
+    .input-group.has-error .input-field {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(248,113,113,0.08);
+    }
+    .input-group.has-error .field-error { display: block; }
+
+    /* ── Extras row ── */
+    .extras-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .remember-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .remember-check {
+      width: 16px; height: 16px;
+      appearance: none;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      background: rgba(74,222,128,0.04);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .remember-check:checked {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+    }
+    .remember-check:checked::after {
+      content: '✓';
+      position: absolute;
+      top: -1px; left: 2px;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 700;
+    }
+    .remember-label { font-size: 0.8rem; color: var(--muted); }
+    .forgot-link {
+      font-size: 0.8rem;
+      color: var(--green-dim);
+      cursor: pointer;
+      transition: color 0.2s;
+      background: none;
+      border: none;
+      font-family: 'Syne', sans-serif;
+    }
+    .forgot-link:hover { color: var(--green); text-decoration: underline; }
+
+    /* ── Submit button ── */
+    .btn-submit {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--green-dark);
+      border: none;
+      border-radius: 11px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .btn-submit:hover {
+      background: #15803d;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(22,163,74,0.4);
+    }
+    .btn-submit:hover::before { opacity: 1; }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+    .btn-submit .btn-text { transition: opacity 0.2s; }
+    .btn-submit .btn-spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+    .btn-submit.loading .btn-text { display: none; }
+    .btn-submit.loading .btn-spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Divider ── */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .or-divider::before, .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Social buttons ── */
+    .social-row { display: flex; gap: 0.75rem; margin-bottom: 2rem; }
+    .btn-social {
+      flex: 1;
+      padding: 0.7rem;
+      background: rgba(74,222,128,0.04);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .btn-social:hover {
+      border-color: rgba(74,222,128,0.35);
+      color: var(--text);
+      background: rgba(74,222,128,0.08);
+    }
+
+    /* ── Terms ── */
+    .terms-text {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+    .terms-text a {
+      color: var(--green-dim);
+      cursor: pointer;
+    }
+    .terms-text a:hover { color: var(--green); text-decoration: underline; }
+
+    /* ── Success / Alert banners ── */
+    .alert-banner {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+      display: none;
+      align-items: flex-start;
+      gap: 0.6rem;
+      line-height: 1.5;
+    }
+    .alert-banner.show { display: flex; animation: fadeSlideIn 0.3s ease; }
+    .alert-banner.success {
+      background: rgba(74,222,128,0.08);
+      border: 1px solid rgba(74,222,128,0.25);
+      color: #86efac;
+    }
+    .alert-banner.error {
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.25);
+      color: #fca5a5;
+    }
+    .alert-banner.info {
+      background: rgba(251,191,36,0.08);
+      border: 1px solid rgba(251,191,36,0.25);
+      color: #fde68a;
+    }
+
+    /* ── Back link ── */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      margin-bottom: 1.5rem;
+      transition: color 0.2s;
+      padding: 0;
+    }
+    .back-link:hover { color: var(--green); }
+
+    /* ── OTP boxes ── */
+    .otp-row {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .otp-input {
+      width: 52px; height: 56px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      background: rgba(74,222,128,0.04);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      outline: none;
+      transition: all 0.25s;
+      caret-color: var(--green);
+    }
+    .otp-input:focus {
+      border-color: var(--border-focus);
+      background: rgba(74,222,128,0.08);
+      box-shadow: 0 0 0 3px rgba(74,222,128,0.1);
+    }
+    .otp-input.filled { border-color: rgba(74,222,128,0.4); color: var(--green); }
+
+    /* ── New password step ── */
+    .step-indicator {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .step-dot {
+      height: 4px;
+      border-radius: 2px;
+      flex: 1;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+    .step-dot.done { background: var(--green); }
+    .step-dot.active { background: var(--green-dim); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .panel-left { display: none; }
+      .panel-right { padding: 1.5rem; }
+      .auth-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="panel-left">
+    <!-- Floating particles -->
+    <span class="particle" style="left:10%;--dur:18s;--delay:0s">🌿</span>
+    <span class="particle" style="left:35%;--dur:22s;--delay:-8s">🍃</span>
+    <span class="particle" style="left:65%;--dur:15s;--delay:-4s">🌱</span>
+    <span class="particle" style="left:80%;--dur:20s;--delay:-12s">🌾</span>
+    <span class="particle" style="left:50%;--dur:25s;--delay:-6s">🍀</span>
+
+    <div class="left-content">
+      <div class="brand">
+        <div class="brand-hex">⬡</div>
+        <div class="brand-name">AgriSense <em>AI</em></div>
+      </div>
+
+      <h2 class="left-tagline">
+        Smart Farming<br/>Starts with
+        <span class="accent">Intelligence</span>
+      </h2>
+      <p class="left-sub">
+        Join thousands of farmers using AI-powered disease detection,
+        crop forecasting and treatment recommendations to protect their harvests.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="fi-icon">🔬</div>
+          27-Class CNN Disease Detection
+        </div>
+        <div class="feature-item">
+          <div class="fi-icon">📈</div>
+          LSTM Crop Yield Forecasting
+        </div>
+        <div class="feature-item">
+          <div class="fi-icon">💡</div>
+          RAG-Powered Treatment Advice
+        </div>
+        <div class="feature-item">
+          <div class="fi-icon">📄</div>
+          Downloadable Diagnosis Reports
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="panel-right">
+    <div class="auth-box">
+
+      <!-- ══ LOGIN PANEL ══ -->
+      <div id="panel-login" class="form-panel active">
+        <div class="auth-tabs">
+          <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+          <button class="tab-btn" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <div class="form-header">
+          <h1 class="form-title">Welcome <em>back</em></h1>
+          <p class="form-subtitle">Sign in to your AgriSense account to continue.</p>
+        </div>
+
+        <div id="login-alert" class="alert-banner"></div>
+
+        <div class="input-group" id="lg-email-group">
+          <label class="input-label">Email Address</label>
+          <div class="input-wrap">
+            <input type="email" id="lg-email" class="input-field" placeholder="you@example.com" autocomplete="email"/>
+            <span class="input-icon">✉</span>
+          </div>
+          <div class="field-error" id="lg-email-err">Please enter a valid email.</div>
+        </div>
+
+        <div class="input-group" id="lg-pwd-group">
+          <label class="input-label">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="lg-pwd" class="input-field" placeholder="Enter your password" autocomplete="current-password"/>
+            <span class="input-icon">🔒</span>
+            <button class="eye-toggle" type="button" onclick="togglePwd('lg-pwd', this)">👁</button>
+          </div>
+          <div class="field-error" id="lg-pwd-err">Password is required.</div>
+        </div>
+
+        <div class="extras-row">
+          <label class="remember-wrap">
+            <input type="checkbox" class="remember-check" id="remember-me"/>
+            <span class="remember-label">Remember me</span>
+          </label>
+          <button class="forgot-link" onclick="showPanel('forgot')">Forgot password?</button>
+        </div>
+
+        <button class="btn-submit" id="login-btn" onclick="handleLogin()">
+          <span class="btn-text">Sign In →</span>
+          <div class="btn-spinner"></div>
+        </button>
+
+        <div class="or-divider">or continue with</div>
+        <div class="social-row">
+          <button class="btn-social" onclick="handleSocial('Google')">
+            <span>G</span> Google
+          </button>
+          <button class="btn-social" onclick="handleSocial('GitHub')">
+            <span>⌥</span> GitHub
+          </button>
+        </div>
+
+        <p class="terms-text">
+          Don't have an account?
+          <a onclick="switchTab('register')">Create one free →</a>
+        </p>
+      </div>
+
+      <!-- ══ REGISTER PANEL ══ -->
+      <div id="panel-register" class="form-panel">
+        <div class="auth-tabs">
+          <button class="tab-btn" onclick="switchTab('login')">Sign In</button>
+          <button class="tab-btn active" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <div class="form-header">
+          <h1 class="form-title">Create <em>account</em></h1>
+          <p class="form-subtitle">Start protecting your crops with AI-powered insights.</p>
+        </div>
+
+        <div id="reg-alert" class="alert-banner"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="input-group" id="rg-fname-group">
+            <label class="input-label">First Name</label>
+            <div class="input-wrap">
+              <input type="text" id="rg-fname" class="input-field" placeholder="Arjun" style="padding-left:1rem"/>
+            </div>
+            <div class="field-error" id="rg-fname-err">Required.</div>
+          </div>
+          <div class="input-group" id="rg-lname-group">
+            <label class="input-label">Last Name</label>
+            <div class="input-wrap">
+              <input type="text" id="rg-lname" class="input-field" placeholder="Sharma" style="padding-left:1rem"/>
+            </div>
+            <div class="field-error" id="rg-lname-err">Required.</div>
+          </div>
+        </div>
+
+        <div class="input-group" id="rg-email-group">
+          <label class="input-label">Email Address</label>
+          <div class="input-wrap">
+            <input type="email" id="rg-email" class="input-field" placeholder="you@example.com"/>
+            <span class="input-icon">✉</span>
+          </div>
+          <div class="field-error" id="rg-email-err">Enter a valid email.</div>
+        </div>
+
+        <div class="input-group" id="rg-phone-group">
+          <label class="input-label">Phone Number</label>
+          <div class="input-wrap">
+            <input type="tel" id="rg-phone" class="input-field" placeholder="+91 98765 43210"/>
+            <span class="input-icon">📱</span>
+          </div>
+          <div class="field-error" id="rg-phone-err">Enter a valid phone number.</div>
+        </div>
+
+        <div class="input-group" id="rg-pwd-group">
+          <label class="input-label">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="rg-pwd" class="input-field" placeholder="Create a strong password" oninput="checkStrength(this.value)"/>
+            <span class="input-icon">🔒</span>
+            <button class="eye-toggle" type="button" onclick="togglePwd('rg-pwd', this)">👁</button>
+          </div>
+          <div class="pwd-strength" id="pwd-bars">
+            <div class="pwd-strength-bar" id="bar1"></div>
+            <div class="pwd-strength-bar" id="bar2"></div>
+            <div class="pwd-strength-bar" id="bar3"></div>
+            <div class="pwd-strength-bar" id="bar4"></div>
+          </div>
+          <div class="pwd-strength-label" id="pwd-label"></div>
+          <div class="field-error" id="rg-pwd-err">Min 8 chars, 1 uppercase, 1 number.</div>
+        </div>
+
+        <div class="input-group" id="rg-cpwd-group">
+          <label class="input-label">Confirm Password</label>
+          <div class="input-wrap">
+            <input type="password" id="rg-cpwd" class="input-field" placeholder="Repeat your password"/>
+            <span class="input-icon">🔒</span>
+            <button class="eye-toggle" type="button" onclick="togglePwd('rg-cpwd', this)">👁</button>
+          </div>
+          <div class="field-error" id="rg-cpwd-err">Passwords do not match.</div>
+        </div>
+
+        <button class="btn-submit" id="reg-btn" onclick="handleRegister()">
+          <span class="btn-text">Create Account →</span>
+          <div class="btn-spinner"></div>
+        </button>
+
+        <p class="terms-text">
+          By registering you agree to our
+          <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+        </p>
+      </div>
+
+      <!-- ══ FORGOT PASSWORD PANEL ══ -->
+      <div id="panel-forgot" class="form-panel">
+        <button class="back-link" onclick="showPanel('login')">← Back to sign in</button>
+
+        <!-- Step indicators -->
+        <div class="step-indicator">
+          <div class="step-dot active" id="step1-dot"></div>
+          <div class="step-dot" id="step2-dot"></div>
+          <div class="step-dot" id="step3-dot"></div>
+        </div>
+
+        <!-- Step 1: Email -->
+        <div id="forgot-step1">
+          <div class="form-header">
+            <h1 class="form-title">Reset <em>password</em></h1>
+            <p class="form-subtitle">Enter your email and we'll send a 6-digit OTP.</p>
+          </div>
+
+          <div id="fp-alert" class="alert-banner"></div>
+
+          <div class="input-group" id="fp-email-group">
+            <label class="input-label">Email Address</label>
+            <div class="input-wrap">
+              <input type="email" id="fp-email" class="input-field" placeholder="you@example.com"/>
+              <span class="input-icon">✉</span>
+            </div>
+            <div class="field-error" id="fp-email-err">Enter a valid email.</div>
+          </div>
+
+          <button class="btn-submit" id="fp-send-btn" onclick="handleSendOTP()">
+            <span class="btn-text">Send OTP →</span>
+            <div class="btn-spinner"></div>
+          </button>
+        </div>
+
+        <!-- Step 2: OTP -->
+        <div id="forgot-step2" style="display:none;">
+          <div class="form-header">
+            <h1 class="form-title">Enter <em>OTP</em></h1>
+            <p class="form-subtitle" id="otp-sub">Check your email for the 6-digit code.</p>
+          </div>
+
+          <div id="otp-alert" class="alert-banner"></div>
+
+          <div class="otp-row">
+            <input type="text" class="otp-input" maxlength="1" id="otp0" oninput="otpNav(0)" onkeydown="otpBack(event,0)"/>
+            <input type="text" class="otp-input" maxlength="1" id="otp1" oninput="otpNav(1)" onkeydown="otpBack(event,1)"/>
+            <input type="text" class="otp-input" maxlength="1" id="otp2" oninput="otpNav(2)" onkeydown="otpBack(event,2)"/>
+            <input type="text" class="otp-input" maxlength="1" id="otp3" oninput="otpNav(3)" onkeydown="otpBack(event,3)"/>
+            <input type="text" class="otp-input" maxlength="1" id="otp4" oninput="otpNav(4)" onkeydown="otpBack(event,4)"/>
+            <input type="text" class="otp-input" maxlength="1" id="otp5" oninput="otpNav(5)" onkeydown="otpBack(event,5)"/>
+          </div>
+
+          <button class="btn-submit" id="otp-verify-btn" onclick="handleVerifyOTP()">
+            <span class="btn-text">Verify Code →</span>
+            <div class="btn-spinner"></div>
+          </button>
+
+          <p class="terms-text">
+            Didn't receive it?
+            <a id="resend-link" onclick="handleSendOTP(true)">Resend OTP</a>
+            <span id="resend-timer" style="display:none;color:var(--muted)"> (resend in <span id="timer-count">60</span>s)</span>
+          </p>
+        </div>
+
+        <!-- Step 3: New Password -->
+        <div id="forgot-step3" style="display:none;">
+          <div class="form-header">
+            <h1 class="form-title">New <em>password</em></h1>
+            <p class="form-subtitle">Choose a strong new password for your account.</p>
+          </div>
+
+          <div id="np-alert" class="alert-banner"></div>
+
+          <div class="input-group" id="np-pwd-group">
+            <label class="input-label">New Password</label>
+            <div class="input-wrap">
+              <input type="password" id="np-pwd" class="input-field" placeholder="New strong password" oninput="checkStrength2(this.value)"/>
+              <span class="input-icon">🔒</span>
+              <button class="eye-toggle" type="button" onclick="togglePwd('np-pwd', this)">👁</button>
+            </div>
+            <div class="pwd-strength" id="pwd-bars2">
+              <div class="pwd-strength-bar" id="bar1b"></div>
+              <div class="pwd-strength-bar" id="bar2b"></div>
+              <div class="pwd-strength-bar" id="bar3b"></div>
+              <div class="pwd-strength-bar" id="bar4b"></div>
+            </div>
+            <div class="pwd-strength-label" id="pwd-label2"></div>
+            <div class="field-error" id="np-pwd-err">Min 8 chars, 1 uppercase, 1 number.</div>
+          </div>
+
+          <div class="input-group" id="np-cpwd-group">
+            <label class="input-label">Confirm New Password</label>
+            <div class="input-wrap">
+              <input type="password" id="np-cpwd" class="input-field" placeholder="Repeat new password"/>
+              <span class="input-icon">🔒</span>
+              <button class="eye-toggle" type="button" onclick="togglePwd('np-cpwd', this)">👁</button>
+            </div>
+            <div class="field-error" id="np-cpwd-err">Passwords do not match.</div>
+          </div>
+
+          <button class="btn-submit" id="np-btn" onclick="handleResetPassword()">
+            <span class="btn-text">Reset Password →</span>
+            <div class="btn-spinner"></div>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /auth-box -->
+  </div><!-- /panel-right -->
+
+<script>
+// ── Config ───────────────────────────────────────────────────────────
+const API = '';  // same origin — backend serves this page
+
+// ── Utilities ────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+async function apiPost(path, body) {
+  const res = await fetch(API + path, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+function showAlert(id, type, msg) {
+  const el = $(id);
+  el.className = `alert-banner ${type} show`;
+  const icon = type==='success'?'✅':type==='error'?'❌':'ℹ️';
+  el.innerHTML = icon + ' ' + msg;
+}
+function hideAlert(id) {
+  const el = $(id);
+  if(el){ el.className='alert-banner'; el.innerHTML=''; }
+}
+function setErr(gId, eId, msg) {
+  $(gId).classList.add('has-error');
+  if(msg) $(eId).textContent = msg;
+}
+function clearErr(gId) { $(gId).classList.remove('has-error'); }
+function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function validatePwd(p)   { return p.length>=8 && /[A-Z]/.test(p) && /[0-9]/.test(p); }
+function setLoading(id, on) { $(id).classList.toggle('loading', on); }
+
+// ── Auth state ────────────────────────────────────────────────────────
+function saveUser(user) {
+  localStorage.setItem('agrisense_user', JSON.stringify(user));
+  localStorage.setItem('agrisense_logged_in', '1');
+}
+function redirectDashboard() {
+  window.location.href = '/dashboard';
+}
+
+// Check if already logged in
+(function(){
+  if(localStorage.getItem('agrisense_logged_in') === '1') {
+    redirectDashboard();
+  }
+})();
+
+// ── Tab switching ─────────────────────────────────────────────────────
+function switchTab(tab) {
+  ['login','register'].forEach(t => {
+    $(`panel-${t}`).classList.toggle('active', t===tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register'));
+  });
+}
+function showPanel(name) {
+  ['login','register','forgot'].forEach(p => {
+    $(`panel-${p}`).classList.toggle('active', p===name);
+  });
+}
+
+// ── Password strength ─────────────────────────────────────────────────
+function strengthScore(p) {
+  let s=0;
+  if(p.length>=8) s++;
+  if(p.length>=12) s++;
+  if(/[A-Z]/.test(p)&&/[a-z]/.test(p)) s++;
+  if(/[0-9]/.test(p)) s++;
+  if(/[^A-Za-z0-9]/.test(p)) s++;
+  return Math.min(s,4);
+}
+function applyStrength(score, bars, labelId) {
+  const cls=['','filled-weak','filled-fair','filled-strong','filled-strong'];
+  const lbl=['','Weak','Fair','Good','Strong'];
+  const col=['','#f87171','#fbbf24','#4ade80','#4ade80'];
+  bars.forEach((b,i)=>{ b.className='pwd-strength-bar'+(i<score?` ${cls[score]}`:''); });
+  const el=$(labelId);
+  el.textContent=score>0?lbl[score]:'';
+  el.style.color=col[score];
+}
+function checkStrength(val){
+  applyStrength(strengthScore(val),[$('bar1'),$('bar2'),$('bar3'),$('bar4')],'pwd-label');
+}
+function checkStrength2(val){
+  applyStrength(strengthScore(val),[$('bar1b'),$('bar2b'),$('bar3b'),$('bar4b')],'pwd-label2');
+}
+
+// ── Show/hide password ────────────────────────────────────────────────
+function togglePwd(inputId, btn) {
+  const inp=$(inputId);
+  if(inp.type==='password'){ inp.type='text'; btn.textContent='🙈'; }
+  else { inp.type='password'; btn.textContent='👁'; }
+}
+
+// ── OTP helpers ───────────────────────────────────────────────────────
+function otpNav(idx) {
+  const inp=$(`otp${idx}`);
+  inp.classList.toggle('filled', inp.value!=='');
+  if(inp.value&&idx<5) $(`otp${idx+1}`).focus();
+  const code=[0,1,2,3,4,5].map(i=>$(`otp${i}`).value).join('');
+  if(code.length===6) setTimeout(handleVerifyOTP, 300);
+}
+function otpBack(e,idx) {
+  if(e.key==='Backspace'&&!$(`otp${idx}`).value&&idx>0){
+    $(`otp${idx-1}`).focus();
+    $(`otp${idx-1}`).classList.remove('filled');
+  }
+}
+
+let resendInterval;
+function startResendTimer() {
+  let t=60;
+  $('resend-link').style.display='none';
+  $('resend-timer').style.display='inline';
+  clearInterval(resendInterval);
+  resendInterval=setInterval(()=>{
+    $('timer-count').textContent=--t;
+    if(t<=0){
+      clearInterval(resendInterval);
+      $('resend-link').style.display='inline';
+      $('resend-timer').style.display='none';
+    }
+  },1000);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// LOGIN
+// ════════════════════════════════════════════════════════════════════
+async function handleLogin() {
+  hideAlert('login-alert');
+  const email = $('lg-email').value.trim();
+  const pwd   = $('lg-pwd').value;
+  let ok = true;
+  clearErr('lg-email-group'); clearErr('lg-pwd-group');
+
+  if(!validateEmail(email)){ setErr('lg-email-group','lg-email-err','Please enter a valid email.'); ok=false; }
+  if(!pwd)                  { setErr('lg-pwd-group','lg-pwd-err','Password is required.'); ok=false; }
+  if(!ok) return;
+
+  setLoading('login-btn', true);
+  try {
+    const data = await apiPost('/auth/login', { email, password: pwd });
+    if(data.success) {
+      saveUser(data.user);
+      showAlert('login-alert','success', data.message + ' Redirecting…');
+      setTimeout(redirectDashboard, 1200);
+    } else {
+      showAlert('login-alert','error', data.message || 'Login failed.');
+    }
+  } catch(e) {
+    showAlert('login-alert','error','Server error. Is the backend running?');
+  }
+  setLoading('login-btn', false);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// REGISTER
+// ════════════════════════════════════════════════════════════════════
+async function handleRegister() {
+  hideAlert('reg-alert');
+  const fname = $('rg-fname').value.trim();
+  const lname = $('rg-lname').value.trim();
+  const email = $('rg-email').value.trim();
+  const phone = $('rg-phone').value.trim();
+  const pwd   = $('rg-pwd').value;
+  const cpwd  = $('rg-cpwd').value;
+  let ok = true;
+
+  ['rg-fname-group','rg-lname-group','rg-email-group','rg-phone-group','rg-pwd-group','rg-cpwd-group']
+    .forEach(clearErr);
+
+  if(!fname)               { setErr('rg-fname-group','rg-fname-err','First name required.'); ok=false; }
+  if(!lname)               { setErr('rg-lname-group','rg-lname-err','Last name required.'); ok=false; }
+  if(!validateEmail(email)){ setErr('rg-email-group','rg-email-err','Enter a valid email.'); ok=false; }
+  if(!validatePwd(pwd))    { setErr('rg-pwd-group','rg-pwd-err','Min 8 chars, 1 uppercase, 1 number.'); ok=false; }
+  if(pwd!==cpwd)           { setErr('rg-cpwd-group','rg-cpwd-err','Passwords do not match.'); ok=false; }
+  if(!ok) return;
+
+  setLoading('reg-btn', true);
+  try {
+    const data = await apiPost('/auth/register', {
+      first_name: fname, last_name: lname, email, phone, password: pwd
+    });
+    if(data.success) {
+      saveUser(data.user);
+      showAlert('reg-alert','success', data.message + ' Redirecting…');
+      setTimeout(redirectDashboard, 1400);
+    } else {
+      showAlert('reg-alert','error', data.message || 'Registration failed.');
+    }
+  } catch(e) {
+    showAlert('reg-alert','error','Server error. Is the backend running?');
+  }
+  setLoading('reg-btn', false);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// FORGOT PASSWORD — Step 1: Send OTP
+// ════════════════════════════════════════════════════════════════════
+let _resetEmail = '';
+
+async function handleSendOTP(resend=false) {
+  hideAlert('fp-alert');
+  const email = $('fp-email').value.trim();
+  clearErr('fp-email-group');
+  if(!validateEmail(email)){ setErr('fp-email-group','fp-email-err','Enter a valid email.'); return; }
+
+  setLoading('fp-send-btn', true);
+  try {
+    const data = await apiPost('/auth/send-otp', { email });
+    if(data.success) {
+      _resetEmail = email;
+      $('otp-sub').textContent = `Code sent to ${email}.`;
+
+      // Show demo OTP in a banner (remove in production)
+      if(data.demo_otp) {
+        $('otp-sub').innerHTML = `Code sent to <strong>${email}</strong>.<br/>
+          <span style="color:var(--amber);font-size:.8rem">🧪 Demo OTP: <strong>${data.demo_otp}</strong></span>`;
+      }
+
+      $('forgot-step1').style.display='none';
+      $('forgot-step2').style.display='block';
+      $('step1-dot').classList.remove('active'); $('step1-dot').classList.add('done');
+      $('step2-dot').classList.add('active');
+      if(resend) showAlert('otp-alert','info','New OTP sent.');
+      startResendTimer();
+      $('otp0').focus();
+    } else {
+      showAlert('fp-alert','error', data.message);
+    }
+  } catch(e) {
+    showAlert('fp-alert','error','Server error. Is the backend running?');
+  }
+  setLoading('fp-send-btn', false);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// FORGOT PASSWORD — Step 2: Verify OTP
+// ════════════════════════════════════════════════════════════════════
+async function handleVerifyOTP() {
+  hideAlert('otp-alert');
+  const otp = [0,1,2,3,4,5].map(i=>$(`otp${i}`).value).join('');
+  if(otp.length<6){ showAlert('otp-alert','error','Enter all 6 digits.'); return; }
+
+  setLoading('otp-verify-btn', true);
+  try {
+    const data = await apiPost('/auth/verify-otp', { email: _resetEmail, otp });
+    if(data.success) {
+      $('forgot-step2').style.display='none';
+      $('forgot-step3').style.display='block';
+      $('step2-dot').classList.remove('active'); $('step2-dot').classList.add('done');
+      $('step3-dot').classList.add('active');
+    } else {
+      showAlert('otp-alert','error', data.message);
+      [0,1,2,3,4,5].forEach(i=>{ $(`otp${i}`).value=''; $(`otp${i}`).classList.remove('filled'); });
+      $('otp0').focus();
+    }
+  } catch(e) {
+    showAlert('otp-alert','error','Server error.');
+  }
+  setLoading('otp-verify-btn', false);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// FORGOT PASSWORD — Step 3: Reset Password
+// ════════════════════════════════════════════════════════════════════
+async function handleResetPassword() {
+  hideAlert('np-alert');
+  const pwd  = $('np-pwd').value;
+  const cpwd = $('np-cpwd').value;
+  let ok = true;
+  clearErr('np-pwd-group'); clearErr('np-cpwd-group');
+  if(!validatePwd(pwd)) { setErr('np-pwd-group','np-pwd-err','Min 8 chars, 1 uppercase, 1 number.'); ok=false; }
+  if(pwd!==cpwd)        { setErr('np-cpwd-group','np-cpwd-err','Passwords do not match.'); ok=false; }
+  if(!ok) return;
+
+  const otp = [0,1,2,3,4,5].map(i=>{
+    const el=$(`otp${i}`); return el?el.value:'';
+  }).join('');
+
+  setLoading('np-btn', true);
+  try {
+    const data = await apiPost('/auth/reset-password', {
+      email: _resetEmail, otp, new_password: pwd
+    });
+    if(data.success) {
+      showAlert('np-alert','success', data.message + ' Redirecting to sign in…');
+      setTimeout(()=>{ showPanel('login'); }, 2000);
+    } else {
+      showAlert('np-alert','error', data.message);
+    }
+  } catch(e) {
+    showAlert('np-alert','error','Server error.');
+  }
+  setLoading('np-btn', false);
+}
+
+// ── Social (demo) ──────────────────────────────────────────────────
+async function handleSocial(provider) {
+  showPanel('login');
+  showAlert('login-alert','info',`${provider} OAuth is not configured in this demo.`);
+}
+
+// ── Enter key ──────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  const active = document.querySelector('.form-panel.active');
+  if(!active) return;
+  if(active.id==='panel-login')    handleLogin();
+  if(active.id==='panel-register') handleRegister();
+});
+</script>
+</body>
+</html>

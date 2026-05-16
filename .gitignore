@@ -1,0 +1,9 @@
+myenv/
+pycache/
+*.pyc
+.env
+*.h5
+*.sqlite3
+.vscode/
+node_modules/
+*.log
